@@ -21,7 +21,7 @@ export function Providers({ children }) {
           <ThemeProvider>
             <SmoothScrollProvider>
               <NextTopLoader
-                color="#590907"
+                color="#D48332"
                 initialPosition={0.08}
                 crawlSpeed={200}
                 height={4}
@@ -29,7 +29,7 @@ export function Providers({ children }) {
                 showSpinner={false}
                 easing="ease"
                 speed={200}
-                shadow="0 0 15px #590907,0 0 10px #590907"
+                shadow="0 0 12px rgba(212, 131, 50, 0.75), 0 0 6px rgba(232, 210, 181, 0.8)"
                 zIndex={99999}
               />
               {children}
