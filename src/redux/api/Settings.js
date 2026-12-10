@@ -14,6 +14,7 @@ export const settingsApi = createApi({
       query: () => ({
         url: SETTINGS_ENDPOINTS.GET,
         method: "GET",
+        silent: true,
       }),
       providesTags: ["Settings"],
     }),

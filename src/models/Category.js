@@ -70,23 +70,21 @@ const generateSlug = (name) => {
 };
 
 // Auto-generate slug from name before saving
-CategorySchema.pre('save', function (next) {
+CategorySchema.pre('save', function () {
   // Always generate slug if it's missing or if name has changed
   if (!this.slug || this.isModified('name')) {
     if (this.name) {
       this.slug = generateSlug(this.name);
     }
   }
-  next();
 });
 
 // Also handle before create
-CategorySchema.pre('validate', function (next) {
+CategorySchema.pre('validate', function () {
   // Ensure slug is set before validation
   if (!this.slug && this.name) {
     this.slug = generateSlug(this.name);
   }
-  next();
 });
 
 export default mongoose.models.Category || mongoose.model('Category', CategorySchema);

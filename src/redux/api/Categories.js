@@ -15,6 +15,7 @@ export const categoriesApi = createApi({
         url: CATEGORY_ENDPOINTS.GET_ALL,
         method: "GET",
         params,
+        silent: true,
       }),
       providesTags: ["Category"],
     }),
@@ -24,6 +25,7 @@ export const categoriesApi = createApi({
       query: (id) => ({
         url: CATEGORY_ENDPOINTS.GET_BY_ID(id),
         method: "GET",
+        silent: true,
       }),
       providesTags: (result, error, id) => [{ type: "Category", id }],
     }),

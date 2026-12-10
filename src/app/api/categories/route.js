@@ -57,8 +57,11 @@ export async function GET(request) {
       { status: 200 }
     );
   } catch (err) {
-    const message = err?.message || 'Failed to fetch categories';
-    return NextResponse.json(errorResponse(message, 500), { status: 500 });
+    console.error('Categories fetch error:', err);
+    return NextResponse.json(
+      errorResponse('Unable to fetch categories right now', 500),
+      { status: 500 }
+    );
   }
 }
 

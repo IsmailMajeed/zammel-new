@@ -94,20 +94,21 @@ const Pagination = ({
       </div>
 
       {/* Pagination controls */}
-      <div className="flex items-center gap-2 flex-wrap justify-center">
+      <div className="flex items-center gap-1.5 flex-wrap justify-center">
         {/* Previous button */}
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+        <button
+          type="button"
           onClick={() => handlePageChange(currentPage - 1)}
           disabled={currentPage === 1}
-          className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${currentPage === 1
-              ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-              : "bg-primary text-primaryForeground hover:bg-primary/90"
-            }`}
+          aria-label="Previous page"
+          className={`h-9 w-9 inline-flex items-center justify-center rounded-lg border text-xs font-medium transition-colors ${
+            currentPage === 1
+              ? "border-hairline bg-surface-muted text-ink-muted cursor-not-allowed opacity-60"
+              : "border-hairline-strong bg-cardBackground text-ink hover:bg-cream/60 hover:text-burgundy"
+          }`}
         >
-          <FaChevronLeft className="w-4 h-4" />
-        </motion.button>
+          <FaChevronLeft className="w-3.5 h-3.5" />
+        </button>
 
         {/* Page numbers */}
         <div className="flex items-center gap-1">
@@ -116,7 +117,7 @@ const Pagination = ({
               return (
                 <span
                   key={`ellipsis-${index}`}
-                  className="px-2 py-1 text-mutedForeground"
+                  className="px-2 py-1 text-mutedForeground text-xs"
                 >
                   ...
                 </span>
@@ -126,59 +127,58 @@ const Pagination = ({
             const isActive = page === currentPage;
 
             return (
-              <motion.button
+              <button
+                type="button"
                 key={page}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
                 onClick={() => handlePageChange(page)}
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActive
-                    ? "bg-primary text-primaryForeground"
-                    : "bg-card text-cardForeground hover:bg-cardHover"
-                  }`}
+                className={`h-9 min-w-[36px] px-3 rounded-lg text-xs font-medium tabular-nums transition-colors ${
+                  isActive
+                    ? "bg-primary text-cream"
+                    : "border border-hairline bg-cardBackground text-ink hover:bg-secondaryBackground"
+                }`}
               >
                 {page}
-              </motion.button>
+              </button>
             );
           })}
         </div>
 
         {/* Next button */}
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+        <button
+          type="button"
           onClick={() => handlePageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
-          className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${currentPage === totalPages
-              ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-              : "bg-primary text-primaryForeground hover:bg-primary/90"
-            }`}
+          aria-label="Next page"
+          className={`h-9 w-9 inline-flex items-center justify-center rounded-lg border text-xs font-medium transition-colors ${
+            currentPage === totalPages
+              ? "border-hairline bg-surface-muted text-ink-muted cursor-not-allowed opacity-60"
+              : "border-hairline-strong bg-cardBackground text-ink hover:bg-cream/60 hover:text-burgundy"
+          }`}
         >
-          <FaChevronRight className="w-4 h-4" />
-        </motion.button>
+          <FaChevronRight className="w-3.5 h-3.5" />
+        </button>
       </div>
 
       {/* Jump to page */}
       {showJumpTo && (
         <form onSubmit={handleJumpToPage} className="flex items-center gap-2">
-          <span className="text-sm text-mutedForeground">Jump to:</span>
+          <span className="text-xs text-mutedForeground">Page</span>
           <input
             type="number"
             min="1"
             max={totalPages}
             value={jumpPage}
             onChange={(e) => setJumpPage(e.target.value)}
-            placeholder="Page"
-            className="w-20 px-2 py-1 rounded-md border border-borderColor bg-inputBackground text-inputForeground text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ringColor focus-visible:ring-offset-2"
+            placeholder="#"
+            className="w-16 h-9 px-2.5 rounded-lg border border-hairline bg-inputBackground text-ink text-xs tabular-nums focus:outline-none focus:border-burgundy"
           />
-          <motion.button
+          <button
             type="submit"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
             disabled={!jumpPage || parseInt(jumpPage) < 1 || parseInt(jumpPage) > totalPages}
-            className="px-3 py-1 rounded-md bg-primary text-primaryForeground text-sm font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-9 px-3 rounded-lg bg-primary text-cream text-xs font-medium hover:bg-primaryHover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Go
-          </motion.button>
+          </button>
         </form>
       )}
     </div>

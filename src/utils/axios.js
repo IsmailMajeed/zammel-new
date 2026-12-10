@@ -238,11 +238,13 @@ export const axiosBaseQuery =
         const errorData = error && error.response && error.response.data;
         const errorList = errorData && errorData.errors;
 
-        console.error(`❌ API Error: ${method} ${fullUrl}`, {
-          status,
-          data: errorData,
-          message: error && error.message,
-        });
+        if (!silent) {
+          console.error(`❌ API Error: ${method} ${fullUrl}`, {
+            status,
+            data: errorData,
+            message: error && error.message,
+          });
+        }
 
         // Handle error messages
         if (!silent) {
@@ -258,9 +260,9 @@ export const axiosBaseQuery =
             errorMessage = "Network error - please check your connection";
           }
 
-          // Don't show toast for 401 errors (handled by interceptor)
+          // Don't show toast for 401 errors (handled by interceptor), deduplicate identical messages
           if (status !== 401) {
-            toast.error(errorMessage);
+            toast.error(errorMessage, { id: errorMessage });
           }
 
           if (errorList) {

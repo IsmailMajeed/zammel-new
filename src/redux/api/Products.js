@@ -15,6 +15,7 @@ export const productsApi = createApi({
         url: PRODUCT_ENDPOINTS.GET_ALL,
         method: "GET",
         params,
+        silent: true,
       }),
       providesTags: ["Product"],
     }),
@@ -24,6 +25,7 @@ export const productsApi = createApi({
       query: (id) => ({
         url: PRODUCT_ENDPOINTS.GET_BY_ID(id),
         method: "GET",
+        silent: true,
       }),
       providesTags: (result, error, id) => [{ type: "Product", id }],
     }),

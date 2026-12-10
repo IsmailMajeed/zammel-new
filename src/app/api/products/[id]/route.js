@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/authMiddleware';
 import { connectToDb } from '@/lib/mongodb';
@@ -5,7 +6,7 @@ import Product from '@/models/Product';
 import Category from '@/models/Category';
 import { successResponse, errorResponse } from '@/utils/responses';
 
-// GET product by ID
+// GET product by ID or slug
 export async function GET(request, { params }) {
   try {
     // Handle params - can be sync (Next.js 14) or async (Next.js 15+)
@@ -13,12 +14,16 @@ export async function GET(request, { params }) {
     const id = resolvedParams?.id;
 
     if (!id) {
-      return NextResponse.json(errorResponse('Product ID is required', 400), { status: 400 });
+      return NextResponse.json(errorResponse('Product identifier is required', 400), { status: 400 });
     }
 
     await connectToDb();
 
-    const product = await Product.findById(id).populate('category', 'name slug');
+    const query = mongoose.Types.ObjectId.isValid(id)
+      ? { $or: [{ _id: id }, { slug: id }] }
+      : { slug: id };
+
+    const product = await Product.findOne(query).populate('category', 'name slug');
 
     if (!product) {
       return NextResponse.json(errorResponse('Product not found', 404), { status: 404 });

@@ -1,3 +1,5 @@
+import { getProductSlug } from './productSlug';
+
 /**
  * Transform backend product data to frontend format
  */
@@ -31,6 +33,7 @@ export function transformProductForFrontend(product) {
 
   return {
     id: product._id || product.id,
+    slug: getProductSlug(product),
     title: product.name,
     price: finalPrice,
     compareAtPrice: discount > 0 ? compareAtPrice : null,

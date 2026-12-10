@@ -1,8 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactCompiler: true,
+  poweredByHeader: false,
+  compress: true,
 
-  // Image optimization
+  // Force Next.js 16 to emit full <head> metadata for all crawlers & AI bots
+  htmlLimitedBots: /.*/,
+
   images: {
     remotePatterns: [
       {
@@ -18,20 +22,21 @@ const nextConfig = {
         pathname: '/storage/v1/object/public/images/**',
       },
     ],
-    formats: ['image/webp', 'image/avif'],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    formats: ['image/webp'],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
 
-  // Performance optimizations
   experimental: {
-    optimizePackageImports: ['@next/font'],
+    inlineCss: true,
+    optimizePackageImports: [
+      'lucide-react',
+      'framer-motion',
+      'gsap',
+      '@reduxjs/toolkit',
+    ],
   },
 
-  // Compression
-  compress: true,
-
-  // Headers for security and performance
   async headers() {
     return [
       {
@@ -39,7 +44,7 @@ const nextConfig = {
         headers: [
           {
             key: 'X-Frame-Options',
-            value: 'DENY',
+            value: 'SAMEORIGIN',
           },
           {
             key: 'X-Content-Type-Options',
@@ -47,7 +52,7 @@ const nextConfig = {
           },
           {
             key: 'Referrer-Policy',
-            value: 'origin-when-cross-origin',
+            value: 'strict-origin-when-cross-origin',
           },
         ],
       },
@@ -60,10 +65,27 @@ const nextConfig = {
           },
         ],
       },
+      {
+        source: '/(products|collections)/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=0, s-maxage=300, stale-while-revalidate=600',
+          },
+        ],
+      },
+      {
+        source: '/(admin|checkout|profile|orders)/:path*',
+        headers: [
+          {
+            key: 'X-Robots-Tag',
+            value: 'noindex, nofollow',
+          },
+        ],
+      },
     ];
   },
 
-  // Redirects
   async redirects() {
     return [
       {

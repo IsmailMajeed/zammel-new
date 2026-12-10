@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { slugifyProductName } from '@/utils/productSlug';
 
 // Simple Variant Schema
 const VariantSchema = new mongoose.Schema({
@@ -51,6 +52,14 @@ const ProductSchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
+      trim: true,
+      index: true
+    },
+    slug: {
+      type: String,
+      unique: true,
+      sparse: true,
+      lowercase: true,
       trim: true,
       index: true
     },
@@ -163,6 +172,26 @@ ProductSchema.methods.getDiscountedPrice = function (variantId) {
 
 // Index for search
 ProductSchema.index({ name: 'text', description: 'text', brand: 'text' });
+
+ProductSchema.pre('validate', async function () {
+  if ((this.isModified('name') || !this.slug) && this.name) {
+    const base = slugifyProductName(this.name) || String(this._id || 'product');
+    let candidate = base;
+    let suffix = 2;
+
+    while (
+      await this.constructor.exists({
+        slug: candidate,
+        _id: { $ne: this._id },
+      })
+    ) {
+      candidate = `${base}-${suffix}`;
+      suffix += 1;
+    }
+
+    this.slug = candidate;
+  }
+});
 
 // Compound index for filtering
 ProductSchema.index({ category: 1, status: 1, featured: 1 });

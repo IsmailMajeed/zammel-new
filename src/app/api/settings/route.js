@@ -17,8 +17,10 @@ export async function GET(request) {
     );
   } catch (err) {
     console.error('Settings fetch error:', err);
-    const message = err?.message || 'Failed to fetch settings';
-    return NextResponse.json(errorResponse(message, 500), { status: 500 });
+    return NextResponse.json(
+      errorResponse('Unable to fetch settings right now', 500),
+      { status: 500 }
+    );
   }
 }
 

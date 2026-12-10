@@ -11,37 +11,19 @@ import React, {
 const ThemeContext = createContext(undefined);
 
 export const ThemeProvider = ({ children }) => {
-  const [theme, setTheme] = useState(() => {
-    try {
-      // Always default to "light" (not system)
-      const stored =
-        typeof window !== "undefined"
-          ? window.localStorage.getItem("theme")
-          : null;
-      if (stored === "light" || stored === "dark") return stored;
-      return "light";
-    } catch (_) {
-      return "light";
-    }
-  });
+  const [theme] = useState("light");
 
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  }, []);
+  const toggleTheme = useCallback(() => {}, []);
 
   useEffect(() => {
     const root = window.document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
+    root.classList.remove("dark");
     try {
-      window.localStorage.setItem("theme", theme);
+      window.localStorage.setItem("theme", "light");
     } catch (_) {
       // ignore storage errors
     }
-  }, [theme]);
+  }, []);
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>

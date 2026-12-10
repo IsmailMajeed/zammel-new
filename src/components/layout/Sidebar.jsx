@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { TbLayoutDashboard } from "react-icons/tb";
@@ -22,7 +22,7 @@ const accordionMenus = [
     icon: <FaBox />,
     items: [
       { href: "/admin/products/list", label: "All Products" },
-      // { href: "/admin/products/add", label: "Add Product" },
+      { href: "/admin/products/add", label: "Add Product" },
       { href: "/admin/products/categories", label: "Categories" }
     ]
   },
@@ -47,103 +47,118 @@ const accordionMenus = [
 // Sidebar component
 export default function Sidebar() {
   const pathname = usePathname();
-  const [activeAccordion, setActiveAccordion] = useState(null);
-
-  // Better toggle handler with useCallback
-  const handleAccordionToggle = useCallback(
-    id => setActiveAccordion(prev => (prev === id ? null : id)),
-    []
-  );
-
-  // Expand the active accordion if the pathname matches one of its items
-  useEffect(() => {
+  const matchedAccordionId = useMemo(() => {
     for (const menu of accordionMenus) {
       if (menu.items.some(item => item.href === pathname)) {
-        setActiveAccordion(menu.id);
-        break;
+        return menu.id;
       }
     }
+    return null;
   }, [pathname]);
+
+  const [manualAccordion, setManualAccordion] = useState(undefined);
+  const activeAccordion = manualAccordion !== undefined ? manualAccordion : matchedAccordionId;
+
+  const handleAccordionToggle = useCallback(
+    (id) => setManualAccordion(prev => {
+      const current = prev !== undefined ? prev : matchedAccordionId;
+      return current === id ? null : id;
+    }),
+    [matchedAccordionId]
+  );
 
   return (
     <motion.div
-      initial={{ x: -300 }}
-      animate={{ x: 0 }}
-      className="sidebar rounded-lg fixed left-0 top-0 md:left-2.5 max-md:-left-full md:top-20 bottom-0 md:bottom-2.5 w-64 bg-cardBackground pt-20 md:pt-2.5 z-40 shadow max-md:transition-all max-md:duration-300 flex flex-col gap-1"
+      initial={{ x: -24, opacity: 0 }}
+      animate={{ x: 0, opacity: 1 }}
+      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+      className="sidebar fixed left-0 top-0 md:left-3 max-md:-left-full md:top-20 bottom-0 md:bottom-3 w-64 rounded-xl border border-hairline bg-cardBackground pt-20 md:pt-4 pb-4 z-40 shadow-sm max-md:transition-all max-md:duration-300 flex flex-col justify-between"
     >
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.2 }}
-        className="px-4"
-      >
-        <motion.h2
-          initial={{ y: -20 }}
-          animate={{ y: 0 }}
-          className="text-xs font-semibold mb-2 uppercase text-gray-500"
-        >
-          Menu
-        </motion.h2>
-        <nav>
-          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+      <div className="space-y-4 overflow-y-auto px-3">
+        <div>
+          <p className="px-3 mb-1.5 text-xs font-medium text-mutedForeground">
+            Workspace
+          </p>
+          <nav>
             <Link
               href="/admin"
-              className={`py-2 px-2 rounded transition-colors duration-200 flex items-center gap-x-1 ${pathname === "/admin" ? "text-primary bg-blue-50" : ""
-                }`}
+              className={`h-9 px-3 rounded-lg text-sm transition-colors duration-150 flex items-center gap-x-2.5 ${
+                pathname === "/admin"
+                  ? "bg-cream/65 text-burgundy font-medium"
+                  : "text-cardForeground/85 hover:bg-secondaryBackground"
+              }`}
             >
-              <TbLayoutDashboard />
-              Dashboard
+              <TbLayoutDashboard className="w-4 h-4 shrink-0" />
+              <span>Dashboard</span>
             </Link>
-          </motion.div>
-        </nav>
-      </motion.div>
+          </nav>
+        </div>
 
-      {accordionMenus.map(menu => (
-        <AccordionMenu
-          key={menu.id}
-          {...menu}
-          active={activeAccordion === menu.id}
-          onToggle={() => handleAccordionToggle(menu.id)}
-        />
-      ))}
+        <div className="space-y-1">
+          <p className="px-3 mb-1 text-xs font-medium text-mutedForeground">
+            Operations
+          </p>
+          {accordionMenus.map(menu => (
+            <AccordionMenu
+              key={menu.id}
+              {...menu}
+              active={activeAccordion === menu.id}
+              onToggle={() => handleAccordionToggle(menu.id)}
+            />
+          ))}
+        </div>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.4 }}
-        className="px-4 space-y-1"
-      >
-        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+        <div className="space-y-0.5 pt-1 border-t border-hairline">
+          <p className="px-3 pt-2 mb-1 text-xs font-medium text-mutedForeground">
+            Configuration
+          </p>
           <Link
             href="/admin/newsletter"
-            className={`py-2 px-2 rounded transition-colors duration-200 flex items-center gap-x-1 ${pathname === "/admin/newsletter" ? "bg-blue-50 text-primary" : ""
-              }`}
+            className={`h-9 px-3 rounded-lg text-sm transition-colors duration-150 flex items-center gap-x-2.5 ${
+              pathname === "/admin/newsletter"
+                ? "bg-cream/65 text-burgundy font-medium"
+                : "text-cardForeground/85 hover:bg-secondaryBackground"
+            }`}
           >
-            <FaEnvelope />
-            Newsletter
+            <FaEnvelope className="w-3.5 h-3.5 shrink-0" />
+            <span>Newsletter</span>
           </Link>
-        </motion.div>
-        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
           <Link
             href="/admin/settings"
-            className={`py-2 px-2 rounded transition-colors duration-200 flex items-center gap-x-1 ${pathname === "/admin/settings" ? "bg-blue-50 text-primary" : ""
-              }`}
+            className={`h-9 px-3 rounded-lg text-sm transition-colors duration-150 flex items-center gap-x-2.5 ${
+              pathname === "/admin/settings"
+                ? "bg-cream/65 text-burgundy font-medium"
+                : "text-cardForeground/85 hover:bg-secondaryBackground"
+            }`}
           >
-            <FaCog />
-            Settings
+            <FaCog className="w-3.5 h-3.5 shrink-0" />
+            <span>Settings</span>
           </Link>
-        </motion.div>
-        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
           <Link
             href="/admin/profile"
-            className={`py-2 px-2 rounded transition-colors duration-200 flex items-center gap-x-1 ${pathname === "/admin/profile" ? "bg-blue-50 text-primary" : ""
-              }`}
+            className={`h-9 px-3 rounded-lg text-sm transition-colors duration-150 flex items-center gap-x-2.5 ${
+              pathname === "/admin/profile"
+                ? "bg-cream/65 text-burgundy font-medium"
+                : "text-cardForeground/85 hover:bg-secondaryBackground"
+            }`}
           >
-            <FaUserEdit />
-            Profile Settings
+            <FaUserEdit className="w-3.5 h-3.5 shrink-0" />
+            <span>Profile Settings</span>
           </Link>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
+
+      <div className="px-4 pt-3 border-t border-hairline">
+        <Link
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-9 items-center justify-between rounded-lg border border-hairline bg-secondaryBackground/60 px-3 text-xs font-medium text-ink transition-colors hover:bg-cream/55 hover:text-burgundy"
+        >
+          <span>View Storefront</span>
+          <span aria-hidden="true">↗</span>
+        </Link>
+      </div>
     </motion.div>
   );
 }
@@ -152,37 +167,37 @@ export default function Sidebar() {
 function AccordionMenu({ title, id, active, onToggle, items, icon }) {
   const pathname = usePathname();
 
-  // Memo: active state or current link matches for highlighting menu
   const isCurrentPathInItems = useMemo(
     () => items.some(item => item.href === pathname),
     [items, pathname]
   );
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 0.3 }}
-      className={`px-4 ${isCurrentPathInItems ? "bg-blue-50" : ""}`}
-    >
-      <motion.button
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
+    <div>
+      <button
+        type="button"
         onClick={onToggle}
-        className={`flex justify-between items-center w-full py-2 px-2 ${isCurrentPathInItems ? "bg-blue-50" : ""} rounded transition-colors duration-200 ${active ? "bg-blue-50" : ""}`}
+        className={`flex justify-between items-center w-full h-9 px-3 rounded-lg text-sm transition-colors duration-150 ${
+          isCurrentPathInItems || active
+            ? "bg-secondaryBackground text-ink font-medium"
+            : "text-cardForeground/85 hover:bg-secondaryBackground/70"
+        }`}
         aria-expanded={active}
         aria-controls={`accordion-items-${id}`}
       >
-        <div className="flex gap-x-1 items-center">
-          {icon}
+        <div className="flex gap-x-2.5 items-center">
+          <span className="w-4 flex items-center justify-center text-mutedForeground">
+            {icon}
+          </span>
           <span>{title}</span>
         </div>
         <motion.span
           animate={{ rotate: active ? 180 : 0 }}
           transition={{ duration: 0.2 }}
+          className="text-mutedForeground"
         >
           <svg
-            className="w-4 h-4"
+            className="w-3.5 h-3.5"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -196,41 +211,36 @@ function AccordionMenu({ title, id, active, onToggle, items, icon }) {
             ></path>
           </svg>
         </motion.span>
-      </motion.button>
+      </button>
 
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {active && (
           <motion.div
             id={`accordion-items-${id}`}
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <div className="ml-3 mb-2">
-              {items.map((item, index) => (
-                <motion.div
+            <div className="pl-7 pr-1 py-1 space-y-0.5">
+              {items.map((item) => (
+                <Link
                   key={item.href}
-                  initial={{ x: -20, opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
-                  transition={{ delay: index * 0.1 }}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                  href={item.href}
+                  className={`block h-8 leading-8 px-3 rounded-md text-xs transition-colors duration-150 ${
+                    item.href === pathname
+                      ? "bg-cream/65 text-burgundy font-medium"
+                      : "text-mutedForeground hover:bg-secondaryBackground/60 hover:text-ink"
+                  }`}
                 >
-                  <Link
-                    href={item.href}
-                    className={`block py-2 px-4 rounded transition-colors duration-200 ${item.href === pathname ? "text-primary" : ""
-                      }`}
-                  >
-                    {item.label}
-                  </Link>
-                </motion.div>
+                  {item.label}
+                </Link>
               ))}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }

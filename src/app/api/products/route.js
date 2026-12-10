@@ -164,8 +164,11 @@ export async function GET(request) {
       { status: 200 }
     );
   } catch (err) {
-    const message = err?.message || 'Failed to fetch products';
-    return NextResponse.json(errorResponse(message, 500), { status: 500 });
+    console.error('Products fetch error:', err);
+    return NextResponse.json(
+      errorResponse('Unable to fetch products right now', 500),
+      { status: 500 }
+    );
   }
 }
 

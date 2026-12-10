@@ -206,23 +206,21 @@ const OrderSchema = new mongoose.Schema(
 );
 
 // Generate unique order number before validation
-OrderSchema.pre('validate', function (next) {
+OrderSchema.pre('validate', function () {
   if (!this.orderNumber) {
     const timestamp = Date.now();
     const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
     this.orderNumber = `ORD-${timestamp}-${random}`;
   }
-  next();
 });
 
 // Also ensure order number is set before save (backup)
-OrderSchema.pre('save', async function (next) {
+OrderSchema.pre('save', function () {
   if (!this.orderNumber) {
     const timestamp = Date.now();
     const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
     this.orderNumber = `ORD-${timestamp}-${random}`;
   }
-  next();
 });
 
 // Index for queries
