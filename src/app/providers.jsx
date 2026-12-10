@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { Toaster } from 'sonner';
@@ -10,6 +11,8 @@ import { ThemeProvider } from '@/contexts/ThemeContext';
 import SmoothScrollProvider from '@/components/motion/SmoothScrollProvider';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
+const NextTopLoader = dynamic(() => import('nextjs-toploader'), { ssr: false });
+
 export function Providers({ children }) {
   return (
     <Provider store={store}>
@@ -17,6 +20,18 @@ export function Providers({ children }) {
         {() => (
           <ThemeProvider>
             <SmoothScrollProvider>
+              <NextTopLoader
+                color="#590907"
+                initialPosition={0.08}
+                crawlSpeed={200}
+                height={4}
+                crawl
+                showSpinner={false}
+                easing="ease"
+                speed={200}
+                shadow="0 0 15px #590907,0 0 10px #590907"
+                zIndex={99999}
+              />
               {children}
               <Cart />
               <Wishlist />
